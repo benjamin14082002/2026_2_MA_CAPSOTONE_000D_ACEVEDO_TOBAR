@@ -158,6 +158,11 @@
                     <form method="POST" action="{% url 'portal_socio' %}" class="pw-form">
                         {% csrf_token %}
                         <input type="hidden" name="accion" value="cambiar_password">
+                        <style>
+                            .helptext, .helptext ul { font-size: 12px; color: #6b7280; line-height: 1.4; }
+                            .helptext ul { list-style: disc; padding-left: 1.1rem; margin: 4px 0 8px; }
+                            .errorlist { font-size: 12px; color: #dc2626; font-weight: 600; }
+                        </style>
                         {{ password_form.as_p }}
                         <button type="submit" class="w-full mt-4 bg-gray-900 hover:bg-black text-white font-bold py-2.5 rounded-lg text-sm transition shadow cursor-pointer">
                             Actualizar Contraseña
