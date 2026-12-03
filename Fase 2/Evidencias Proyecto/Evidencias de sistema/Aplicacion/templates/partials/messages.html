@@ -1,0 +1,18 @@
+{% if messages %}
+    <div id="toast-container" class="{{ wrapper_class|default:'mb-6' }} space-y-2 transition-opacity duration-300">
+        {% for message in messages %}
+            <div class="flex items-center justify-between px-4 py-3.5 rounded-xl border text-sm font-medium shadow-sm
+                {% if message.tags == 'success' %}bg-emerald-50 border-emerald-200 text-emerald-800
+                {% elif message.tags == 'error' %}bg-red-50 border-red-200 text-red-800
+                {% else %}bg-blue-50 border-blue-200 text-blue-800{% endif %}" role="alert">
+                <div class="flex items-center gap-2.5">
+                    <span class="font-bold">
+                        {% if message.tags == 'success' %}✓{% elif message.tags == 'error' %}!{% else %}i{% endif %}
+                    </span>
+                    <span>{{ message }}</span>
+                </div>
+                <button type="button" onclick="this.parentElement.remove()" class="text-xs opacity-60 hover:opacity-100 font-bold cursor-pointer px-2">✕</button>
+            </div>
+        {% endfor %}
+    </div>
+{% endif %}

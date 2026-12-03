@@ -1,0 +1,261 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}RAM SPA | Instalación y Pulido{% endblock %}
+
+{% block extra_head %}
+    <link rel="stylesheet" href="{% static 'style.css' %}">
+{% endblock %}
+
+{% block body_class %}bg-gray-50 relative{% endblock %}
+
+{% block content %}
+
+    <!-- Navegación -->
+    <nav class="flex items-center justify-between px-8 py-5 bg-white shadow-sm border-b border-gray-100">
+      <a href="{% url 'inicio' %}" class="flex items-center gap-3 group">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-ramspa-red to-red-700 flex items-center justify-center shadow-md shadow-red-600/20 group-hover:scale-105 transition-transform">
+          <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"></path>
+          </svg>
+        </div>
+        <div class="flex flex-col">
+          <span class="text-xl font-black tracking-tight text-gray-900 leading-none">
+            RAM <span class="text-ramspa-red">SPA</span>
+          </span>
+          <span class="text-[11px] font-medium text-gray-500 tracking-wide mt-1">
+            Pulido y Restauración
+          </span>
+        </div>
+      </a>
+      
+      <div class="hidden md:flex space-x-8 text-gray-700 font-medium items-center">
+        <a href="#" class="hover:text-ramspa-red transition">Inicio</a>
+        <a href="#contacto-mapa" class="hover:text-ramspa-red transition">Ubicación</a>
+        <a href="#cotizar" class="hover:text-ramspa-red transition">Cotizar</a>
+      </div>
+      
+      <div class="flex items-center space-x-4">
+        {% if user.is_authenticated %}
+            <span class="text-gray-700 font-medium bg-gray-100 px-4 py-2 rounded-full">Socio: <span class="font-bold text-ramspa-red">{{ user.username }}</span></span>
+            {% if user.is_superuser %}
+                <a href="{% url 'panel_control' %}" class="bg-gray-800 text-white px-4 py-2 rounded-full font-semibold hover:bg-black transition shadow-sm">
+                    Ir al Panel de Control
+                </a>
+            {% else %}
+                <a href="{% url 'portal_socio' %}" class="bg-ramspa-red text-white px-4 py-2 rounded-full font-semibold hover:bg-orange-700 transition shadow-sm">
+                    Mi Portal VIP
+                </a>
+            {% endif %}
+            <form method="POST" action="{% url 'logout' %}" class="inline">
+                {% csrf_token %}
+                <button type="submit" class="text-gray-500 hover:text-ramspa-red transition font-semibold cursor-pointer">Salir</button>
+            </form>
+        {% else %}
+            <button onclick="abrirModal('modal-login')" class="bg-gray-900 text-white px-6 py-2 rounded-full font-semibold hover:bg-ramspa-red transition shadow-md cursor-pointer flex items-center gap-2">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"></path></svg>
+                Acceso Socios
+            </button>
+        {% endif %}
+      </div>
+    </nav>
+
+    <!-- Alertas / Notificaciones -->
+    {% if messages %}
+        <div id="toast-container" class="max-w-6xl mx-auto px-8 mt-6 space-y-2 transition-opacity duration-300">
+            {% for message in messages %}
+                <div class="flex items-center justify-between px-4 py-3.5 rounded-xl border text-sm font-medium shadow-sm
+                    {% if message.tags == 'success' %}bg-emerald-50 border-emerald-200 text-emerald-800
+                    {% elif message.tags == 'error' %}bg-red-50 border-red-200 text-red-800
+                    {% else %}bg-blue-50 border-blue-200 text-blue-800{% endif %}">
+                    <div class="flex items-center gap-2.5">
+                        <span class="font-bold">
+                            {% if message.tags == 'success' %}✓{% elif message.tags == 'error' %}!{% else %}i{% endif %}
+                        </span>
+                        <span>{{ message }}</span>
+                    </div>
+                    <button type="button" onclick="this.parentElement.remove()" class="text-xs opacity-60 hover:opacity-100 font-bold cursor-pointer px-2">
+                        ✕
+                    </button>
+                </div>
+            {% endfor %}
+        </div>
+    {% endif %}
+
+    <!-- Header / Hero Section -->
+    <header class="max-w-6xl mx-auto px-8 py-16 flex flex-col md:flex-row items-center bg-white mt-6 rounded-2xl shadow-sm border border-gray-100">
+      <div class="md:w-1/2">
+        <h1 class="text-5xl md:text-6xl font-extrabold text-gray-900 leading-tight mb-6">
+          Expertos en <span class="text-ramspa-red">Pulido y Restauración</span> de Pisos
+        </h1>
+        <p class="text-lg text-gray-600 mb-8">
+          Devolvemos el brillo original a sus baldosas y mármoles con tecnología de punta y acabados de lujo.
+        </p>
+        <a href="#cotizar" class="inline-block bg-ramspa-red text-white px-8 py-4 rounded-lg font-bold hover:bg-orange-700 transition shadow-lg">
+          Cotizar Proyecto
+        </a>
+      </div>
+      <div class="md:w-1/2 mt-12 md:mt-0 flex justify-center">
+        <div class="w-80 h-96 rounded-3xl shadow-xl border-4 border-white transform rotate-3 relative overflow-hidden bg-gray-100">
+            <img src="{% static 'images/PisoMarmol.webp' %}" alt="Pulido de pisos RAM SPA" class="w-full h-full object-cover">
+        </div>
+      </div>
+    </header>
+
+    <!-- Sección de Cotización -->
+    <section id="cotizar" class="max-w-4xl mx-auto py-16 px-8 mt-12 bg-white rounded-2xl shadow-lg border border-gray-100">
+        <div class="text-center mb-10">
+            <h2 class="text-3xl md:text-4xl font-bold text-gray-900 mb-4">Solicita tu Cotización</h2>
+            <p class="text-gray-600">Completa el formulario con tu RUT válido para contactarnos contigo. (Formato: 12345678-9)</p>
+        </div>
+        
+                <form method="POST" action="{% url 'inicio' %}" onsubmit="validarRutFormulario(event)" class="space-y-6">
+            {% csrf_token %}
+
+            <!-- Honeypot anti-spam: las personas no lo ven, los bots sí lo llenan -->
+            <input type="text" name="website" class="hidden" tabindex="-1" autocomplete="off" aria-hidden="true">
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">RUT (Persona o Empresa)</label>
+                    <input type="text" id="rut_cliente" name="rut" required placeholder="Ej: 12345678-9"
+                           value="{{ form.rut.value|default:'' }}"
+                           class="w-full border border-gray-300 rounded-lg px-4 py-3 focus:outline-none focus:ring-2 focus:ring-ramspa-red bg-gray-50 uppercase">
+                    <p id="error-rut" class="text-red-500 text-xs mt-1 hidden font-semibold">RUT inválido. Verifique el formato y dígito verificador.</p>
+                </div>
+                <div class="md:col-span-2">
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Nombre Completo / Razón Social</label>
+                    <input type="text" name="nombre_cliente" required
+                           value="{{ form.nombre_cliente.value|default:'' }}"
+                           class="w-full border border-gray-300 rounded-lg px-4 py-3 focus:outline-none focus:ring-2 focus:ring-ramspa-red bg-gray-50">
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Teléfono de Contacto</label>
+                    <input type="tel" name="telefono" required
+                           value="{{ form.telefono.value|default:'' }}"
+                           class="w-full border border-gray-300 rounded-lg px-4 py-3 focus:outline-none focus:ring-2 focus:ring-ramspa-red bg-gray-50">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Correo Electrónico</label>
+                    <input type="email" name="email" required
+                           value="{{ form.email.value|default:'' }}"
+                           class="w-full border border-gray-300 rounded-lg px-4 py-3 focus:outline-none focus:ring-2 focus:ring-ramspa-red bg-gray-50">
+                </div>
+            </div>
+
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1">Detalles del Proyecto</label>
+                <textarea name="mensaje" rows="4" required placeholder="Cuéntanos qué tipo de piso tienes, metros cuadrados aprox. y servicio que buscas..."
+                          class="w-full border border-gray-300 rounded-lg px-4 py-3 focus:outline-none focus:ring-2 focus:ring-ramspa-red bg-gray-50">{{ form.mensaje.value|default:'' }}</textarea>
+            </div>
+
+            <button type="submit" class="w-full bg-ramspa-red text-white font-bold text-lg py-4 rounded-xl hover:bg-orange-700 transition shadow-lg transform hover:-translate-y-1 cursor-pointer">
+                Verificar Identidad y Enviar Cotización
+            </button>
+        </form>
+    </section>
+
+    <!-- Sección de Google Maps -->
+    <section id="contacto-mapa" class="max-w-6xl mx-auto py-16 px-8 mt-12 mb-16">
+        <div class="bg-white rounded-2xl shadow-lg p-8 md:p-12 border border-gray-100 flex flex-col md:flex-row gap-8 items-center">
+            <div class="md:w-1/2">
+                <h2 class="text-3xl font-bold text-gray-900 mb-4">Nuestra Ubicación</h2>
+                <p class="text-gray-600 mb-6 leading-relaxed">Operamos desde Maipú brindando cobertura y servicios de pulido y restauración de alta gama en toda la Región Metropolitana.</p>
+                <div class="space-y-4 text-gray-700">
+                    <p class="flex items-center"><strong class="w-24">Zona:</strong> Maipú, Santiago, Chile</p>
+                    <p class="flex items-center"><strong class="w-24">Soporte:</strong> contacto@instalacionesramspa.cl</p>
+                    <p class="flex items-center"><strong class="w-24">Horarios:</strong> Lunes a Viernes, 09:00 - 18:00 hrs</p>
+                </div>
+            </div>
+            <div class="md:w-1/2 w-full h-80 rounded-xl overflow-hidden shadow-md border border-gray-200">
+                <iframe width="100%" height="100%" style="border:0;" allowfullscreen="" loading="lazy" 
+                    src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d106253.2844857774!2d-70.81203028359372!3d-33.5108605!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x9662c76a917e7667%3A0x62957198fb9ec2b1!2sMaip%C3%BA%2C%20Santiago%2C%20Regi%C3%B3n%20Metropolitana!5e0!3m2!1ses!2scl!4v1710000000000!5m2!1ses!2scl">
+                </iframe>
+            </div>
+        </div>
+    </section>
+
+    <!-- Modal de Login -->
+    <div id="modal-login" class="hidden fixed inset-0 bg-gray-900 bg-opacity-75 backdrop-blur-sm flex items-center justify-center z-50 p-4 transition-opacity">
+        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-4xl flex flex-col md:flex-row overflow-hidden relative">
+            <button onclick="cerrarModal('modal-login')" class="absolute top-4 right-4 text-gray-400 hover:text-gray-900 z-10 cursor-pointer bg-white rounded-full p-1 shadow-sm">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+            </button>
+            <div class="md:w-5/12 bg-gradient-to-br from-gray-900 to-gray-800 p-10 text-white flex flex-col justify-center hidden md:flex">
+                <h3 class="text-3xl font-bold mb-4 text-ramspa-red">Acceso Socios</h3>
+                <p class="text-white text-opacity-90 leading-relaxed">Área restringida para socios comerciales y personal de administración de RAM SPA.</p>
+            </div>
+            <div class="md:w-7/12 p-10 md:p-12 flex flex-col justify-center">
+                <h2 class="text-3xl font-extrabold text-gray-900 mb-8">Iniciar Sesión</h2>
+                <form method="POST" action="{% url 'login' %}" class="space-y-5">
+                    {% csrf_token %}
+                    <div>
+                        <label class="block text-sm font-semibold text-gray-700 mb-2">Usuario Asignado</label>
+                        <input type="text" name="username" required placeholder="Ej. socio_empresa"
+                               class="w-full border border-gray-300 rounded-lg px-4 py-3 focus:outline-none focus:ring-2 focus:ring-ramspa-red focus:border-transparent bg-gray-50">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-semibold text-gray-700 mb-2">Contraseña</label>
+                        <input type="password" name="password" required placeholder="••••••••"
+                               class="w-full border border-gray-300 rounded-lg px-4 py-3 focus:outline-none focus:ring-2 focus:ring-ramspa-red focus:border-transparent bg-gray-50">
+                    </div>
+                    <button type="submit" class="w-full bg-ramspa-red text-white font-bold py-4 rounded-lg hover:bg-orange-700 transition shadow-md mt-4 cursor-pointer">Validar Credenciales</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+   {% endblock %}
+
+{% block scripts %}
+    <script>
+        function abrirModal(id) { document.getElementById(id).classList.remove('hidden'); }
+        function cerrarModal(id) { document.getElementById(id).classList.add('hidden'); }
+
+        // Algoritmo Módulo 11
+        function validaRut(rutCompleto) {
+            let valor = rutCompleto.replace(/\./g, '').replace(/\s/g, '').replace(/\-/g, '').replace(/‐/g, '');
+            if (valor.length < 8) return false;
+
+            let cuerpo = valor.slice(0, -1);
+            let dv = valor.slice(-1).toUpperCase();
+
+            if (!/^[0-9]+$/.test(cuerpo)) return false;
+
+            let suma = 0;
+            let multiplo = 2;
+
+            for (let i = 1; i <= cuerpo.length; i++) {
+                let index = multiplo * valor.charAt(cuerpo.length - i);
+                suma = suma + index;
+                if (multiplo < 7) { multiplo = multiplo + 1; } else { multiplo = 2; }
+            }
+
+            let dvEsperado = 11 - (suma % 11);
+            if (dvEsperado === 11) dvEsperado = 0;
+            if (dvEsperado === 10) dvEsperado = "K";
+
+            return dvEsperado.toString() === dv;
+        }
+
+        function validarRutFormulario(event) {
+            var rutInput = document.getElementById('rut_cliente').value;
+
+            if (!validaRut(rutInput)) {
+                event.preventDefault();
+                document.getElementById('error-rut').classList.remove('hidden');
+                document.getElementById('rut_cliente').classList.add('border-red-500');
+                document.getElementById('rut_cliente').focus();
+                return false;
+            }
+
+            document.getElementById('error-rut').classList.add('hidden');
+            document.getElementById('rut_cliente').classList.remove('border-red-500');
+            return true;
+        }
+    </script>
+    <script type="module" src="{% static 'main.js' %}"></script>
+{% endblock %}

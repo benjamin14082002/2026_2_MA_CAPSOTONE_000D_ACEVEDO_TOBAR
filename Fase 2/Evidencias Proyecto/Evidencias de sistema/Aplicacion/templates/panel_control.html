@@ -1,0 +1,409 @@
+{% extends "base.html" %}
+
+{% block title %}Panel de Control | RAM SPA{% endblock %}
+
+{% block body_class %}bg-gray-100 font-sans{% endblock %}
+
+{% block content %}
+
+    <!-- Navbar del Admin -->
+    <nav class="bg-gray-900 text-white px-8 py-4 flex flex-wrap justify-between items-center gap-4 shadow-lg">
+        <a href="{% url 'inicio' %}" class="flex items-center gap-3.5 group">
+            <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-ramspa-red to-red-800 flex items-center justify-center shadow-md shadow-red-950/50 border border-red-400/20 group-hover:scale-105 transition-transform">
+                <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"></path>
+                </svg>
+            </div>
+            <div class="flex flex-col">
+                <div class="flex items-center gap-2.5">
+                    <span class="text-lg font-black tracking-tight text-white leading-none">
+                        RAM <span class="text-ramspa-red">SPA</span>
+                    </span>
+                    <span class="px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider rounded-md bg-ramspa-red/20 text-red-300 border border-ramspa-red/40">
+                        Panel Administrador
+                    </span>
+                </div>
+                <span class="text-[11px] text-gray-400 tracking-wide mt-1">
+                    Pulido y Restauración Industrial
+                </span>
+            </div>
+        </a>
+        <div class="flex items-center gap-4">
+            <span class="text-gray-300">Hola, {{ user.username }}</span>
+            <a href="{% url 'inicio' %}" class="bg-gray-800 hover:bg-gray-700 px-4 py-2 rounded-lg text-sm transition">Ver Sitio</a>
+            <form method="POST" action="{% url 'logout' %}" class="inline">
+                {% csrf_token %}
+                <button type="submit" class="bg-ramspa-red hover:bg-red-700 px-4 py-2 rounded-lg text-sm font-bold transition shadow-md cursor-pointer">Cerrar Sesión</button>
+            </form>
+        </div>
+    </nav>
+
+    <div class="max-w-7xl mx-auto py-8 px-4">
+
+        <!-- Alertas / Notificaciones -->
+        {% include "partials/messages.html" %}
+
+        <!-- Tarjetas Resumen (KPIs Ejecutivos) -->
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+            <div class="bg-white p-4 rounded-2xl shadow-sm border border-gray-200 flex items-center justify-between">
+                <div>
+                    <p class="text-xs font-semibold uppercase tracking-wider text-gray-500">Total Cotizaciones</p>
+                    <p class="text-2xl font-extrabold text-gray-900 mt-1">{{ total_cotizaciones }}</p>
+                </div>
+                <div class="w-10 h-10 rounded-xl bg-gray-100 text-gray-700 flex items-center justify-center">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                    </svg>
+                </div>
+            </div>
+
+            <div class="bg-white p-4 rounded-2xl shadow-sm border border-gray-200 flex items-center justify-between">
+                <div>
+                    <p class="text-xs font-semibold uppercase tracking-wider text-gray-500">Pendientes</p>
+                    <p class="text-2xl font-extrabold text-amber-600 mt-1">{{ cotizaciones_pendientes }}</p>
+                </div>
+                <div class="w-10 h-10 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                    </svg>
+                </div>
+            </div>
+
+            <div class="bg-white p-4 rounded-2xl shadow-sm border border-gray-200 flex items-center justify-between">
+                <div>
+                    <p class="text-xs font-semibold uppercase tracking-wider text-gray-500">Aprobadas</p>
+                    <p class="text-2xl font-extrabold text-emerald-600 mt-1">{{ cotizaciones_aprobadas }}</p>
+                </div>
+                <div class="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                    </svg>
+                </div>
+            </div>
+
+            <div class="bg-white p-4 rounded-2xl shadow-sm border border-gray-200 flex items-center justify-between">
+                <div>
+                    <p class="text-xs font-semibold uppercase tracking-wider text-gray-500">Socios VIP</p>
+                    <p class="text-2xl font-extrabold text-ramspa-red mt-1">{{ socios|length }}</p>
+                </div>
+                <div class="w-10 h-10 rounded-xl bg-red-50 text-ramspa-red flex items-center justify-center">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                    </svg>
+                </div>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+            
+            <!-- Columna Izquierda: Generador de Socios -->
+            <div class="lg:col-span-1">
+                <div class="bg-white p-6 rounded-2xl shadow-md border border-gray-200">
+                    <h3 class="text-xl font-bold text-gray-800 mb-2">Generar Credenciales (Socio)</h3>
+                    <p class="text-sm text-gray-500 mb-6">Crea una cuenta automática y envía las claves al correo del cliente.</p>
+                    
+                    <form id="form-crear-socio" method="POST" action="{% url 'panel_control' %}">
+                        {% csrf_token %}
+                        <input type="hidden" name="accion" value="generar_socio">
+                        
+                        <div class="mb-4">
+                            <label class="block text-sm font-semibold text-gray-700 mb-1">Nombre de la Empresa</label>
+                            <input type="text" name="nombre_empresa" required placeholder="Ej. Constructora Sur"
+                                   class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-ramspa-red outline-none bg-gray-50 transition">
+                        </div>
+                        <div class="mb-6">
+                            <label class="block text-sm font-semibold text-gray-700 mb-1">Correo Electrónico</label>
+                            <input type="email" name="email_socio" required placeholder="contacto@empresa.com"
+                                   class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-ramspa-red outline-none bg-gray-50 transition">
+                        </div>
+                        <button id="btn-enviar-correo" type="submit" class="w-full bg-gray-900 text-white font-bold py-3 rounded-lg hover:bg-black transition shadow cursor-pointer">
+                            Generar Cuenta y Enviar Correo
+                        </button>
+                    </form>
+
+                    <div class="mt-8">
+                        <h4 class="text-sm font-bold text-gray-700 mb-3 uppercase tracking-wider">Socios Activos ({{ socios|length }})</h4>
+                        <ul class="space-y-2">
+                            {% for socio in socios %}
+                                <li class="bg-gray-50 p-3 rounded-lg text-sm border border-gray-100 flex justify-between items-center gap-2">
+                                    <div class="min-w-0">
+                                        <div class="font-semibold text-gray-800 truncate">{{ socio.username }}</div>
+                                        <div class="text-xs text-gray-500 truncate">{{ socio.email }}</div>
+                                    </div>
+                                    <form method="POST" action="{% url 'panel_control' %}" class="shrink-0"
+                                          onsubmit="return confirm('¿Eliminar al socio {{ socio.username|escapejs }}? Esta acción no se puede deshacer.')">
+                                        {% csrf_token %}
+                                        <input type="hidden" name="accion" value="eliminar_socio">
+                                        <input type="hidden" name="socio_id" value="{{ socio.id }}">
+                                        <button type="submit" title="Eliminar socio" class="text-xs bg-red-50 hover:bg-red-100 text-red-600 border border-red-200 px-2.5 py-1 rounded font-semibold transition cursor-pointer">
+                                            Eliminar
+                                        </button>
+                                    </form>
+                                </li>
+                            {% empty %}
+                                <li class="text-sm text-gray-500 italic">No hay socios creados aún.</li>
+                            {% endfor %}
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Columna Derecha: Gestión de Cotizaciones -->
+            <div class="lg:col-span-2">
+                <div class="bg-white p-6 rounded-2xl shadow-md border border-gray-200">
+                    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-6">
+                        <h3 class="text-xl font-bold text-gray-800">Gestión de Cotizaciones</h3>
+                        <span class="text-xs text-gray-500">Haz clic en una fila para ver la ficha completa</span>
+                    </div>
+                    
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="bg-gray-50 border-b border-gray-200 text-gray-600 text-sm">
+                                    <th class="p-4 font-semibold">Cliente / RUT</th>
+                                    <th class="p-4 font-semibold">Contacto</th>
+                                    <th class="p-4 font-semibold w-1/4">Proyecto</th>
+                                    <th class="p-4 font-semibold">Estado</th>
+                                    <th class="p-4 font-semibold text-center">Acción</th>
+                                </tr>
+                            </thead>
+                            <tbody class="text-sm">
+                                {% for c in cotizaciones %}
+                                <tr onclick="abrirDetalleCotizacion(this)"
+                                    data-id="{{ c.id }}"
+                                    data-cliente="{{ c.nombre_cliente }}"
+                                    data-rut="{{ c.rut }}"
+                                    data-telefono="{{ c.telefono }}"
+                                    data-email="{{ c.email }}"
+                                    data-mensaje="{{ c.mensaje }}"
+                                    data-estado="{{ c.estado }}"
+                                    data-fecha="{{ c.fecha_creacion|date:'d/m/Y H:i' }}"
+                                    class="border-b border-gray-100 hover:bg-orange-50/40 transition cursor-pointer group">
+                                    <td class="p-4">
+                                        <div class="font-bold text-gray-800 group-hover:text-ramspa-red transition">{{ c.nombre_cliente }}</div>
+                                        <div class="text-xs text-gray-500">{{ c.rut }}</div>
+                                    </td>
+                                    <td class="p-4">
+                                        <div class="text-gray-800">{{ c.telefono }}</div>
+                                        <div class="text-xs text-gray-500">{{ c.email }}</div>
+                                    </td>
+                                    <td class="p-4">
+                                        <div class="text-gray-600 text-xs italic">{{ c.mensaje|truncatechars:45 }}</div>
+                                        <span class="inline-block mt-1 text-[11px] font-semibold text-ramspa-red group-hover:underline">Ver detalle →</span>
+                                    </td>
+                                    <td class="p-4 whitespace-nowrap">
+                                        {% if c.estado == 'Pendiente' %}
+                                            <span class="inline-block whitespace-nowrap bg-yellow-100 text-yellow-800 px-3 py-1 rounded-full text-xs font-bold">{{ c.estado }}</span>
+                                        {% elif c.estado == 'En Proceso' %}
+                                            <span class="inline-block whitespace-nowrap bg-blue-100 text-blue-800 px-3 py-1 rounded-full text-xs font-bold">{{ c.estado }}</span>
+                                        {% elif c.estado == 'Aprobado' %}
+                                            <span class="inline-block whitespace-nowrap bg-green-100 text-green-800 px-3 py-1 rounded-full text-xs font-bold">{{ c.estado }}</span>
+                                        {% else %}
+                                            <span class="inline-block whitespace-nowrap bg-gray-100 text-gray-800 px-3 py-1 rounded-full text-xs font-bold">{{ c.estado }}</span>
+                                        {% endif %}
+                                    </td>
+                                    <td class="p-4" onclick="event.stopPropagation()">
+                                        <div class="flex flex-col gap-1.5">
+                                            <form method="POST" action="{% url 'panel_control' %}" class="flex flex-col gap-1.5">
+                                                {% csrf_token %}
+                                                <input type="hidden" name="accion" value="cambiar_estado">
+                                                <input type="hidden" name="cotizacion_id" value="{{ c.id }}">
+                                                <select name="nuevo_estado" class="text-xs border border-gray-300 rounded p-1 outline-none bg-white">
+                                                    <option value="Pendiente" {% if c.estado == 'Pendiente' %}selected{% endif %}>Pendiente</option>
+                                                    <option value="En Proceso" {% if c.estado == 'En Proceso' %}selected{% endif %}>En Proceso</option>
+                                                    <option value="Aprobado" {% if c.estado == 'Aprobado' %}selected{% endif %}>Aprobado</option>
+                                                    <option value="No responde" {% if c.estado == 'No responde' %}selected{% endif %}>No responde</option>
+                                                </select>
+                                                <button type="submit" class="bg-gray-200 hover:bg-gray-300 text-gray-800 text-xs py-1 rounded transition font-semibold cursor-pointer">Actualizar</button>
+                                            </form>
+                                            <form method="POST" action="{% url 'panel_control' %}"
+                                                  onsubmit="return confirm('¿Eliminar la cotización de {{ c.nombre_cliente|escapejs }}? Esta acción no se puede deshacer.')">
+                                                {% csrf_token %}
+                                                <input type="hidden" name="accion" value="eliminar_cotizacion">
+                                                <input type="hidden" name="cotizacion_id" value="{{ c.id }}">
+                                                <button type="submit" class="w-full bg-red-50 hover:bg-red-100 text-red-600 border border-red-200 text-xs py-1 rounded transition font-semibold cursor-pointer">
+                                                    Eliminar
+                                                </button>
+                                            </form>
+                                        </div>
+                                    </td>
+                                </tr>
+                                {% empty %}
+                                <tr>
+                                    <td colspan="5" class="p-8 text-center text-gray-500">No hay cotizaciones registradas.</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Tarjeta de Detalle de Cotización -->
+    <div id="modal-detalle-cotizacion" onclick="cerrarDetalleSiFondo(event)" class="hidden fixed inset-0 bg-gray-900/70 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-2xl border border-gray-200 w-full max-w-2xl overflow-hidden animate-fadeIn">
+            
+            <!-- Cabecera de la tarjeta -->
+            <div class="bg-gray-900 text-white px-6 py-5 flex items-start justify-between gap-4">
+                <div>
+                    <div class="flex items-center gap-2.5 mb-1">
+                        <span class="text-xs uppercase tracking-wider text-gray-400 font-semibold">Ficha de Cotización</span>
+                        <span id="modal-badge-estado" class="px-2.5 py-0.5 rounded-full text-xs font-bold">Pendiente</span>
+                    </div>
+                    <h3 id="modal-cliente" class="text-2xl font-bold text-white">Nombre Cliente</h3>
+                    <p id="modal-rut" class="text-sm text-gray-300 font-mono mt-0.5">RUT: 12.345.678-9</p>
+                </div>
+                <button type="button" onclick="cerrarDetalleCotizacion()" class="text-gray-400 hover:text-white bg-gray-800 hover:bg-gray-700 rounded-lg p-2 transition cursor-pointer">
+                    ✕
+                </button>
+            </div>
+
+            <!-- Cuerpo con datos completos -->
+            <div class="p-6 space-y-6">
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    <div class="bg-gray-50 p-3.5 rounded-xl border border-gray-100">
+                        <div class="text-xs font-semibold text-gray-400 uppercase mb-1">Teléfono</div>
+                        <div id="modal-telefono" class="text-sm font-bold text-gray-800">+56 9 0000 0000</div>
+                    </div>
+                    <div class="bg-gray-50 p-3.5 rounded-xl border border-gray-100">
+                        <div class="text-xs font-semibold text-gray-400 uppercase mb-1">Correo</div>
+                        <div id="modal-email" class="text-sm font-bold text-gray-800 break-all">correo@empresa.cl</div>
+                    </div>
+                    <div class="bg-gray-50 p-3.5 rounded-xl border border-gray-100">
+                        <div class="text-xs font-semibold text-gray-400 uppercase mb-1">Fecha Solicitud</div>
+                        <div id="modal-fecha" class="text-sm font-bold text-gray-800">26/11/2026</div>
+                    </div>
+                </div>
+
+                <div>
+                    <div class="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-2">Especificaciones del Proyecto</div>
+                    <div id="modal-mensaje" class="bg-gray-50 border border-gray-200 rounded-xl p-4 text-sm text-gray-700 leading-relaxed whitespace-pre-line min-h-[100px]">
+                        Detalle completo del requerimiento...
+                    </div>
+                </div>
+
+                <!-- Acciones rápidas desde la misma tarjeta -->
+                <div class="pt-4 border-t border-gray-100 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <form method="POST" action="{% url 'panel_control' %}" class="flex items-center gap-2">
+                        {% csrf_token %}
+                        <input type="hidden" name="accion" value="cambiar_estado">
+                        <input type="hidden" id="modal-cotizacion-id" name="cotizacion_id" value="">
+                        <select id="modal-select-estado" name="nuevo_estado" class="text-sm border border-gray-300 rounded-lg px-3 py-2 outline-none bg-white font-medium">
+                            <option value="Pendiente">Pendiente</option>
+                            <option value="En Proceso">En Proceso</option>
+                            <option value="Aprobado">Aprobado</option>
+                            <option value="No responde">No responde</option>
+                        </select>
+                        <button type="submit" class="bg-ramspa-red hover:bg-red-700 text-white text-sm font-bold px-4 py-2 rounded-lg transition shadow cursor-pointer">
+                            Guardar Estado
+                        </button>
+                    </form>
+
+                    <div class="flex items-center gap-2">
+                        <button type="button" onclick="usarEnGeneradorSocio()" class="bg-gray-900 hover:bg-black text-white text-xs font-bold px-3.5 py-2.5 rounded-lg transition cursor-pointer">
+                            Cargar en Generador Socio →
+                        </button>
+                        <button type="button" onclick="cerrarDetalleCotizacion()" class="bg-gray-100 hover:bg-gray-200 text-gray-700 text-xs font-semibold px-3.5 py-2.5 rounded-lg transition cursor-pointer">
+                            Cerrar
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+{% endblock %}
+
+{% block scripts %}
+    <script>
+        // Estado de carga al generar socio y enviar correo SMTP
+        const formSocio = document.getElementById('form-crear-socio');
+        const btnCorreo = document.getElementById('btn-enviar-correo');
+
+        if (formSocio && btnCorreo) {
+            formSocio.addEventListener('submit', function () {
+                btnCorreo.disabled = true;
+                btnCorreo.classList.remove('hover:bg-black', 'cursor-pointer');
+                btnCorreo.classList.add('opacity-75', 'cursor-not-allowed');
+                btnCorreo.innerHTML = `
+                    <span class="inline-flex items-center justify-center gap-2">
+                        <svg class="animate-spin h-4 w-4 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                            <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"></path>
+                        </svg>
+                        Creando cuenta y enviando correo...
+                    </span>
+                `;
+            });
+        }
+
+        // Lógica de la tarjeta modal de detalle de cotización
+        let cotizacionActual = {};
+
+        function abrirDetalleCotizacion(fila) {
+            cotizacionActual = {
+                id: fila.dataset.id,
+                cliente: fila.dataset.cliente,
+                rut: fila.dataset.rut,
+                telefono: fila.dataset.telefono,
+                email: fila.dataset.email,
+                mensaje: fila.dataset.mensaje,
+                estado: fila.dataset.estado,
+                fecha: fila.dataset.fecha
+            };
+
+            document.getElementById('modal-cliente').textContent = cotizacionActual.cliente;
+            document.getElementById('modal-rut').textContent = 'RUT: ' + cotizacionActual.rut;
+            document.getElementById('modal-telefono').textContent = cotizacionActual.telefono;
+            document.getElementById('modal-email').textContent = cotizacionActual.email;
+            document.getElementById('modal-fecha').textContent = cotizacionActual.fecha;
+            document.getElementById('modal-mensaje').textContent = cotizacionActual.mensaje;
+            document.getElementById('modal-cotizacion-id').value = cotizacionActual.id;
+            document.getElementById('modal-select-estado').value = cotizacionActual.estado;
+
+            const badge = document.getElementById('modal-badge-estado');
+            badge.textContent = cotizacionActual.estado;
+            badge.className = 'px-2.5 py-0.5 rounded-full text-xs font-bold ';
+
+            if (cotizacionActual.estado === 'Pendiente') {
+                badge.className += 'bg-yellow-400/20 text-yellow-300 border border-yellow-400/30';
+            } else if (cotizacionActual.estado === 'En Proceso') {
+                badge.className += 'bg-blue-400/20 text-blue-300 border border-blue-400/30';
+            } else if (cotizacionActual.estado === 'Aprobado') {
+                badge.className += 'bg-emerald-400/20 text-emerald-300 border border-emerald-400/30';
+            } else {
+                badge.className += 'bg-gray-600 text-gray-200';
+            }
+
+            document.getElementById('modal-detalle-cotizacion').classList.remove('hidden');
+        }
+
+        function cerrarDetalleCotizacion() {
+            document.getElementById('modal-detalle-cotizacion').classList.add('hidden');
+        }
+
+        function cerrarDetalleSiFondo(event) {
+            if (event.target.id === 'modal-detalle-cotizacion') {
+                cerrarDetalleCotizacion();
+            }
+        }
+
+        // Extra: pasa el nombre y correo de la cotización directo al formulario de Crear Socio
+        function usarEnGeneradorSocio() {
+            const inputEmpresa = document.querySelector('#form-crear-socio input[name="nombre_empresa"]');
+            const inputEmail = document.querySelector('#form-crear-socio input[name="email_socio"]');
+            if (inputEmpresa && inputEmail) {
+                inputEmpresa.value = cotizacionActual.cliente;
+                inputEmail.value = cotizacionActual.email;
+                cerrarDetalleCotizacion();
+                inputEmpresa.focus();
+            }
+        }
+
+        document.addEventListener('keydown', function (e) {
+            if (e.key === 'Escape') cerrarDetalleCotizacion();
+        });
+    </script>
+{% endblock %}

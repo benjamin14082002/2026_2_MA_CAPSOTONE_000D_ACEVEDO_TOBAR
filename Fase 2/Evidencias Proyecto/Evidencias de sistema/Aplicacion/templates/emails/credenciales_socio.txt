@@ -1,0 +1,10 @@
+{% autoescape off %}Hola {{ nombre_empresa }},
+
+Tu cuenta de Socio en RAM SPA ha sido habilitada.
+
+Usuario: {{ username }}
+Contraseña temporal: {{ password }}
+
+Ingresa aquí: {{ url_portal }}
+(Usa el botón "Acceso Socios" y cambia tu contraseña apenas entres.)
+{% endautoescape %}

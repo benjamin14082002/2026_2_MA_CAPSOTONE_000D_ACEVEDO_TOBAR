@@ -1,0 +1,34 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}RAM SPA | Instalación y Pulido{% endblock %}</title>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: { extend: { colors: { 'ramspa-red': '#C72100' } } }
+        }
+    </script>
+    {% block extra_head %}{% endblock %}
+</head>
+<body class="{% block body_class %}bg-gray-50{% endblock %}">
+
+    {% block content %}{% endblock %}
+
+    <!-- Cierre automático de alertas (común a todas las páginas) -->
+    <script>
+        const toastContainer = document.getElementById('toast-container');
+        if (toastContainer) {
+            setTimeout(() => {
+                toastContainer.classList.add('opacity-0');
+                setTimeout(() => toastContainer.remove(), 300);
+            }, 4500);
+        }
+    </script>
+
+    {% block scripts %}{% endblock %}
+</body>
+</html>
